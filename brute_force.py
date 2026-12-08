@@ -1,57 +1,65 @@
 import itertools
 import time
+import math
 
 KOPAS = {
     "1": "abcdefghijklmnopqrstuvwxyz",
-    "2": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
-    "3": "abcdefghijklmnopqrstuvwxyz0123456789",
+    "2": "abcdefghijklmnopqrstuvwxyz0123456789",
+    "3": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
     "4": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
     "5": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_=+[]{}|;:,.<>/?",
 }
 
-MAX_P_GARUMS = 10
+uzbruceja_atrums = 10**10
 
-print("KODEJS 2.2v\n")
 
-parole = input("Ievadi paroli: ")
+def nosaka_kopu(parole):
+    for simboli in sorted(KOPAS.values(), key=len):
+        visas_der = True
+        for c in parole:
+            if c not in simboli:
+                visas_der = False
+        if visas_der:
+            return simboli
 
-print("\nIzvelies simbolu kopu:")
-print("1 - mazie burti")
-print("2 - mazie + lielie burti")
-print("3 - mazie + cipari")
-print("4 - burti + cipari")
-print("5 - viss...")
-izvele = input("Izvele: ")
 
-if izvele not in KOPAS:
-    print("Nepareiza izvele.")
-    raise SystemExit
+def paroles_meginajumi(parole, simboli, max_garums):
+    meginajumi = 0
+    atrada = False
+    atrasta_parole = ""
+    start = time.time()
 
-simboli = KOPAS[izvele]
-
-meginajumi = 0
-atrada = False
-atrasta_parole = ""
-start = time.time()
-
-for garums in range(1, MAX_P_GARUMS + 1):
-    for minejums in itertools.product(simboli, repeat=garums):
-        meginajumi += 1
-        mybparole = "".join(minejums)
-        if mybparole == parole:
-            atrada = True
-            atrasta_parole = mybparole
+    for garums in range(1, max_garums + 1):
+        for minejums in itertools.product(simboli, repeat=garums):
+            meginajumi += 1
+            mybparole = "".join(minejums)
+            if mybparole == parole:
+                atrada = True
+                atrasta_parole = mybparole
+                break
+        if atrada:
             break
-    if atrada:
-        break
 
-laiks = time.time() - start
+    laiks = time.time() - start
 
-print("\n\nKodeja rezultati:\n")
-if atrada:
-    print(f"Atrasta parole: {atrasta_parole}")
-    print(f"Meginajumi: {meginajumi}")
-else:
-    print(f"Parole netika atrasta lidz garumam {MAX_P_GARUMS}")
-    print(f"Meginajumi: {meginajumi}")
-print(f"Laiks: {laiks:.2f} sekundes")
+    return atrada, atrasta_parole, meginajumi, laiks
+
+
+def atslegtelpa(simboli, garums):
+    max_meginajumi = 0
+    for i in range(1, garums + 1):
+        max_meginajumi += len(simboli) ** i
+    return max_meginajumi
+
+
+def novertejums(parole):
+    simboli = nosaka_kopu(parole)
+    garums = len(parole)
+    telpa = atslegtelpa(simboli, garums)
+    return {
+        "atslegtelpa": telpa,
+        "biti": math.log2(telpa),
+        "laiks_s": telpa / uzbruceja_atrums,
+        "atrums": uzbruceja_atrums,
+        "ir_novertejums": True,
+    }
