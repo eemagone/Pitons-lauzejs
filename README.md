@@ -40,7 +40,7 @@ Python 3.8 vai jaunāks (tiek izmantots math.comb). Tikai standarta bibliotēka:
   math       variāciju skaita aprēķins
   re         gada sufiksa atpazīšana
   getpass    paroles ievade bez rādīšanas (tikai palaišana no termināļa)
-  sys        faila ceļš no komandrindas (tikai palaišana no termināļa)
+  pathlib    vārdnīcas faila atrašana blakus modulim
  
 Paroļu datus modulis nesatur. Tie nāk tikai no teksta faila.
  
@@ -67,10 +67,10 @@ Svarīgākā vērtība ir minejumi. Statuss "atrasts" ar milzīgu minējumu skai
 nenozīmē vāju paroli. Gala verdiktu nosaka BRAIN pēc minējumu skaita.
  
  
-6. KODA LOĢIKA SOLI PA SOLIM
+5. KODA LOĢIKA SOLI PA SOLIM
 ----------------------------
  
-6.1. ielade_vardnicu(cels, kodejums="utf-8", maks_vardu=None)
+5.1. ielade_vardnicu(cels, kodejums="utf-8", maks_vardu=None)
   Nolasa failu rindu pa rindai. Katru rindu notīra un pārvērš mazajos burtos.
   Tukšas rindas un jau redzētus vārdus izlaiž. Katrs jauns vārds saņem rangu
   len(vardnica) + 1, tātad savu kārtas numuru starp unikālajiem vārdiem.
@@ -79,7 +79,7 @@ nenozīmē vāju paroli. Gala verdiktu nosaka BRAIN pēc minējumu skaita.
   nevis aprēķināts. Tāpēc rangam ir jēga tikai tad, ja fails ir sakārtots
   pēc popularitātes.
  
-6.2. parbaudi_vardnicu(parole, vardnica)
+5.2. parbaudi_vardnicu(parole, vardnica)
   Ja vārdnīca ir tukša, atgriež nav_zinams.
  
   A) Sagriež beigas. Cikls garums = 0, 1, 2 ... nogriež pa vienai zīmei no
@@ -101,7 +101,7 @@ nenozīmē vāju paroli. Gala verdiktu nosaka BRAIN pēc minējumu skaita.
   E) Izvēlas LĒTĀKO (mazāko minējumu skaitu). Vienu paroli var sadalīt
      vairākos veidos, un uzbrucējs izmantotu lētāko.
  
-6.3. Reizinātāji
+5.3. Reizinātāji
   Lielie burti (_lielo_burtu_variacijas)
     - nav lielo burtu: x1
     - tikai pirmais vai pēdējais burts ir liels, vai visi ir lieli: x2
@@ -118,7 +118,7 @@ nenozīmē vāju paroli. Gala verdiktu nosaka BRAIN pēc minējumu skaita.
     - tikai cipari: 10 ^ garums
     - citādi (cipari un simboli): 20 ^ garums
 
-6.4. atrod_vardus(parole, vardnica)
+5.4. atrod_vardus(parole, vardnica)
   Meklē vārdus jebkurā paroles vietā, arī ar leet aizvietojumiem. Atgriež
   sarakstu ar pozīcijām [(sākums, beigas), ...], tukšu, ja nekā nav.
   Ja der vairāki vārdi, izvēlas garāko. Piemērs: dragon!x9 dod [(0, 6)], tas ir,
@@ -129,7 +129,7 @@ nenozīmē vāju paroli. Gala verdiktu nosaka BRAIN pēc minējumu skaita.
   Minējumu skaitu šī funkcija neaprēķina.
 
 
-7. PIEMĒRS (pārbaudīts ar šo sarakstu)
+6. PIEMĒRS (pārbaudīts ar šo sarakstu)
 --------------------------------------
 P@ssw0rd2024:
   pamats P@ssw0rd, sufikss 2024, atrasts password (rangs 4)
@@ -146,13 +146,13 @@ Citi rezultāti:
   xq7Zk!d9Qm#2    nav_atrasts
  
  
-8. IEROBEŽOJUMI
+7. IEROBEŽOJUMI
 ---------------
   - parbaudi_vardnicu atrod tikai VIENU vārdu ar leet, lielajiem burtiem un beigu
     cipariem vai simboliem. Vārdus paroles vidū atrod atrod_vardus, bet minējumu
     skaitā tie netiek ieskaitīti.
-  - "Nav atrasts" nenozīmē stipru paroli. Verdiktu veido kopā ar entropijas un
-    šablonu moduli.
+  - "Nav atrasts" nenozīmē stipru paroli. Verdiktu veido kopā ar brute-force
+    (entropijas), šablonu un HIBP moduļiem.
   - Sufiksa reizinātājs ir augšējā robeža (piemēram, 10 ^ garums cipariem).
     Īsts uzbrucējs biežos sufiksus (123, !) izmēģina pirmos, tāpēc stiprums var
     tikt pārvērtēts.

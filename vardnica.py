@@ -2,7 +2,6 @@ import getpass
 import itertools
 import math
 import re
-import sys
 from pathlib import Path
 
 
@@ -25,7 +24,7 @@ MAKS_SUFIKSS = 6
 MAKS_LEET_POZICIJAS = 10
 GADA_SUFIKSS = re.compile(r"(19|20)\d\d")
 GADA_VARIANTI = 150
-UNLEET = str.maketrans({zime: burti[0] for zime, burti in LEET.items()})
+UNLEET = str.maketrans("@4310!$57+8", "aaeioissttb")
 MIN_VARDA_GARUMS = 4
 VARDNICAS_FAILS = Path(__file__).with_name("100k-most-used-passwords-NCSC.txt")
 MAKS_VARDA_RANGS = 10000  # ar visu sarakstu vārdus "atrod" arī nejaušās parolēs
@@ -161,7 +160,8 @@ def atrod_vardus(parole, vardnica):
         beigas = 0
         for j in range(i + MIN_VARDA_GARUMS, len(parole) + 1):  # garākais vārds, kas sākas pozīcijā i
             for t in varianti:
-                if vardnica.get(t[i:j], MAKS_VARDA_RANGS + 1) <= MAKS_VARDA_RANGS:
+                vards = t[i:j]
+                if vards in vardnica and vardnica[vards] <= MAKS_VARDA_RANGS:
                     beigas = j
         if beigas:
             gabali.append((i, beigas))
@@ -174,5 +174,5 @@ def atrod_vardus(parole, vardnica):
 
 if __name__ == "__main__":
     vardnica = ielade_vardnicu(VARDNICAS_FAILS)
-    parole = "P@ssw0rd2024"
+    parole = getpass.getpass("Ievadi paroli: ")
     print(parbaudi_vardnicu(parole, vardnica))
