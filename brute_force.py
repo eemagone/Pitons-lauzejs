@@ -54,12 +54,24 @@ def atslegtelpa(simboli, garums):
 
 def novertejums(parole):
     simboli = nosaka_kopu(parole)
+    if not parole or simboli is None:
+        return {
+            "statuss": "nav_zinams",
+            "atslegtelpa": None,
+            "biti": None,
+            "laiks_s": None,
+            "atrums": uzbruceja_atrums,
+            "ir_novertejums": True,
+            "kluda": "parole ir neatbalstita zime" if parole else "parole ir tuksa",
+        }
     garums = len(parole)
     telpa = atslegtelpa(simboli, garums)
     return {
+        "statuss": "aprekinats",
         "atslegtelpa": telpa,
         "biti": math.log2(telpa),
         "laiks_s": telpa / uzbruceja_atrums,
         "atrums": uzbruceja_atrums,
         "ir_novertejums": True,
+        "kluda": None,
     }
