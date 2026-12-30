@@ -1,5 +1,5 @@
 import re
-from kaimini import KAIMINI
+from .kaimini import KAIMINI
 
 DATUMS = re.compile(
     r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}"                              # 12.05.1999
@@ -72,6 +72,14 @@ def analize(parole):
         for s, b in d(parole):
             atrasti.append((s, b, d.__name__))
     return atrasti
+
+def parbaudi_sablonus(parole):
+    atrasti = analize(parole)  # [(sakums, beigas, veids), ...]
+    return {
+        "statuss": "atrasts" if atrasti else "nav_atrasts",
+        "sabloni": atrasti,
+        "kluda": None,
+    }
 
 def sadalitajs(parole):
     pozicijas = [None] * len(parole)
