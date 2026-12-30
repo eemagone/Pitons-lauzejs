@@ -1,9 +1,6 @@
 import re
-from pathlib import Path
 from kaimini import KAIMINI
 
-VARDI = {v.lower() for v in Path(__file__).with_name("vardi.txt").read_text(encoding="utf-8").split() if len(v) >= 3}
-LEET = str.maketrans("@4310!$57", "aaeioisst")
 DATUMS = re.compile(
     r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}"                              # 12.05.1999
     r"|(?:0[1-9]|[12]\d|3[01])(?:0[1-9]|1[0-2])(?:(?:19|20)\d\d)?"   # 1205, 12051999
@@ -69,28 +66,6 @@ def klaviatura(parole):
 def datumi(parole):
     return [m.span() for m in DATUMS.finditer(parole)]
 
-def unleet(parole):
-    return parole.lower().translate(LEET)  # garums nemainas, tapec pozicijas sakrit
-
-def vardnica(parole):
-    gabali = []
-    varianti = [parole.lower(), unleet(parole)]
-
-    i = 0
-    while i < len(parole):
-        beigas = 0
-        for j in range(i + 3, len(parole) + 1):  # garakais vards, kas sakas pozicija i
-            for t in varianti:
-                if t[i:j] in VARDI:
-                    beigas = j
-        if beigas:
-            gabali.append((i, beigas))
-            i = beigas
-        else:
-            i += 1
-
-    return gabali
-
 def analize(parole):
     atrasti = []
     for d in detektori:
@@ -120,5 +95,5 @@ def sadalitajs(parole):
 
     return gabali
 
-detektori = [atkartojumi, seciba, klaviatura, datumi, vardnica]
+detektori = [atkartojumi, seciba, klaviatura, datumi]
 
