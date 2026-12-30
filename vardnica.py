@@ -3,6 +3,7 @@ import itertools
 import math
 import re
 import sys
+from pathlib import Path
 
 
 
@@ -24,6 +25,10 @@ MAKS_SUFIKSS = 6
 MAKS_LEET_POZICIJAS = 10
 GADA_SUFIKSS = re.compile(r"(19|20)\d\d")
 GADA_VARIANTI = 150
+UNLEET = str.maketrans({zime: burti[0] for zime, burti in LEET.items()})
+MIN_VARDA_GARUMS = 4
+VARDNICAS_FAILS = Path(__file__).with_name("100k-most-used-passwords-NCSC.txt")
+MAKS_VARDA_RANGS = 10000  # ar visu sarakstu vārdus "atrod" arī nejaušās parolēs
 
 
 def ielade_vardnicu(cels, kodejums="utf-8", maks_vardu=None):
@@ -96,9 +101,11 @@ def parbaudi_vardnicu(parole, vardnica):
             "rangs": None,
             "noteikumi": [],
             "minejumi": None,
+            "vardi_parole": [],
             "kluda": "vardnica ir tukša",
         }
 
+    vardi_parole = atrod_vardus(parole, vardnica)
     labakais = None
     for garums in range(0, min(MAKS_SUFIKSS, len(parole) - 1) + 1):
         sufikss = parole[len(parole) - garums:]
@@ -127,6 +134,7 @@ def parbaudi_vardnicu(parole, vardnica):
                     "rangs": rangs,
                     "noteikumi": noteikumi,
                     "minejumi": minejumi,
+                    "vardi_parole": vardi_parole,
                     "kluda": None,
                 }
 
@@ -138,11 +146,33 @@ def parbaudi_vardnicu(parole, vardnica):
         "rangs": None,
         "noteikumi": [],
         "minejumi": None,
+        "vardi_parole": vardi_parole,
         "kluda": None,
     }
 
 
+def atrod_vardus(parole, vardnica):
+    """Atrod vārdus jebkurā paroles vietā, atgriež [(sākums, beigas), ...]."""
+    gabali = []
+    varianti = [parole.lower(), parole.lower().translate(UNLEET)]
+
+    i = 0
+    while i < len(parole):
+        beigas = 0
+        for j in range(i + MIN_VARDA_GARUMS, len(parole) + 1):  # garākais vārds, kas sākas pozīcijā i
+            for t in varianti:
+                if vardnica.get(t[i:j], MAKS_VARDA_RANGS + 1) <= MAKS_VARDA_RANGS:
+                    beigas = j
+        if beigas:
+            gabali.append((i, beigas))
+            i = beigas
+        else:
+            i += 1
+
+    return gabali
+
+
 if __name__ == "__main__":
-    vardnica = ielade_vardnicu("100k-most-used-passwords-NCSC.txt")
+    vardnica = ielade_vardnicu(VARDNICAS_FAILS)
     parole = "P@ssw0rd2024"
     print(parbaudi_vardnicu(parole, vardnica))

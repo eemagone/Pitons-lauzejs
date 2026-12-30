@@ -55,10 +55,12 @@ parbaudi_vardnicu vienmēr atgriež dict ar tām pašām atslēgām:
    "rangs":     vārda vieta sarakstā (1 = populārākais) vai None,
    "noteikumi": saraksts: "lielie_burti", "leet", "sufikss",
    "minejumi":  minējumu skaits vai None,
+   "vardi_parole": paroles daļas, kas ir bieži vārdi: [(sākums, beigas), ...],
    "kluda":     teksts, ja nav zināms, citādi None}
  
   atrasts      pamatvārds atrasts sarakstā
-  nav_atrasts  nekas neatbilst (tas NENOZĪMĒ, ka parole ir stipra)
+  nav_atrasts  visa parole neatbilst nevienam vārdam (tas NENOZĪMĒ, ka parole ir
+               stipra; vārdi tās daļās ir atslēgā vardi_parole)
   nav_zinams   pārbaudi nevarēja veikt (piemēram, saraksts ir tukšs)
  
 Svarīgākā vērtība ir minejumi. Statuss "atrasts" ar milzīgu minējumu skaitu vēl
@@ -115,8 +117,18 @@ nenozīmē vāju paroli. Gala verdiktu nosaka BRAIN pēc minējumu skaita.
     - gads 19xx vai 20xx: x150 (GADA_VARIANTI)
     - tikai cipari: 10 ^ garums
     - citādi (cipari un simboli): 20 ^ garums
- 
- 
+
+6.4. atrod_vardus(parole, vardnica)
+  Meklē vārdus jebkurā paroles vietā, arī ar leet aizvietojumiem. Atgriež
+  sarakstu ar pozīcijām [(sākums, beigas), ...], tukšu, ja nekā nav.
+  Ja der vairāki vārdi, izvēlas garāko. Piemērs: dragon!x9 dod [(0, 6)], tas ir,
+  dragon. parbaudi_vardnicu šo sarakstu atgriež atslēgā vardi_parole.
+
+  Izmanto tikai vārdus ar rangu līdz 10000 (MAKS_VARDA_RANGS) un vismaz 4 zīmes
+  garus (MIN_VARDA_GARUMS), citādi vārdus "atrastu" arī nejaušās parolēs.
+  Minējumu skaitu šī funkcija neaprēķina.
+
+
 7. PIEMĒRS (pārbaudīts ar šo sarakstu)
 --------------------------------------
 P@ssw0rd2024:
@@ -136,8 +148,9 @@ Citi rezultāti:
  
 8. IEROBEŽOJUMI
 ---------------
-  - Atrod tikai VIENU vārdu ar leet, lielajiem burtiem un beigu cipariem vai
-    simboliem. Neatrod, piemēram, "mypassword" vai "catdog".
+  - parbaudi_vardnicu atrod tikai VIENU vārdu ar leet, lielajiem burtiem un beigu
+    cipariem vai simboliem. Vārdus paroles vidū atrod atrod_vardus, bet minējumu
+    skaitā tie netiek ieskaitīti.
   - "Nav atrasts" nenozīmē stipru paroli. Verdiktu veido kopā ar entropijas un
     šablonu moduli.
   - Sufiksa reizinātājs ir augšējā robeža (piemēram, 10 ^ garums cipariem).
