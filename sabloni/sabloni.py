@@ -19,10 +19,11 @@ def atkartojumi(parole):
                 j = i + 2 * L
                 while parole[j:j + L] == pamats: #parbaudam vai atkartosana neturpinas
                     j += L
-                gabali.append((i, j))
-                i = j
-                atradu = True
-                break
+                if j - i >= 3:  # divi vienadi burti (hello) vel nav sablons
+                    gabali.append((i, j))
+                    i = j
+                    atradu = True
+                    break
         if not atradu:
             i += 1
 
