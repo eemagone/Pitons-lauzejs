@@ -47,9 +47,9 @@ Zvaigznes veida (*hub-and-spoke*) arhitektūra. **BRAIN** ir vienīgā vieta, ka
 flowchart TB
     GUI["GUI<br/>(Tkinter / customtkinter)"]
     BRAIN{{"BRAIN<br/>orķestrators"}}
-    BF["Brute-force<br/>novērtētājs"]
+    BF["Brute-force<br/>+ entropija"]
     HIBP["HIBP<br/>noplūžu pārbaude"]
-    ENT["Entropija<br/>un šabloni"]
+    SAB["Šablonu<br/>analīze"]
     DICT["Vārdnīca<br/>+ kārtulas"]
     IMP["Paroles<br/>uzlabotājs"]
     GEN["Paroļfrāžu<br/>ģenerators"]
@@ -57,7 +57,7 @@ flowchart TB
     GUI <--> BRAIN
     BRAIN --> BF
     BRAIN --> HIBP
-    BRAIN --> ENT
+    BRAIN --> SAB
     BRAIN --> DICT
     BRAIN --> IMP
     BRAIN --> GEN
@@ -67,18 +67,29 @@ flowchart TB
 
 ## 3. Moduļi
 
-### 3.1. Brute-force novērtētājs
+Katru pārbaudi veic tieši viens modulis, un katrs modulis ir savā zarā:
 
-Balstīts uz esošo `brute_force.py`, kas ar `itertools.product` izsmeļoši pārlasa visu atslēgtelpu, līdz atrod paroli. Garākām par ~7 zīmēm tas **nekad nepabeidzas**, tāpēc to pārraksta:
+| Pārbaude | Zars | Fails |
+|---|---|---|
+| Brute-force laiks un entropija | `brute-force` | `brute_force.py` |
+| Datu noplūdes | `hibp-clean` | `haveibeenpawned/haveibeenpawned.py` |
+| Šabloni (secības, atkārtojumi, klaviatūra, datumi) | `sabloni` | `3.3/sabloni.py` |
+| Biežas paroles un to pārveidojumi | `vardnica` | `vardnica.py` |
 
-1. uz nelielas zināmas atslēgtelpas **izmēra ātrumu** (minējumi sekundē);
-2. analītiski ekstrapolē:
+### 3.1. Brute-force novērtētājs un entropija
+
+Pilna atslēgtelpas pārlase ar `itertools.product` garākām parolēm praktiski **nekad nepabeidzas**, tāpēc uzlaušanas laiku aprēķina analītiski:
+
+1. nosaka mazāko zīmju kopu, kurā ietilpst visas paroles zīmes;
+2. aprēķina atslēgtelpu, t. i., visu šīs kopas paroļu skaitu līdz paroles garumam;
+3. no tās iegūst entropiju un laiku:
 
 ```
-laiks ≈ atslēgtelpas izmērs ÷ minējumu ātrums
+entropija (biti) = log2(atslēgtelpas izmērs)
+laiks ≈ atslēgtelpas izmērs ÷ pieņemtais minējumu ātrums (10^10 sekundē)
 ```
 
-Rezultāts ir **novērtējums**, nevis izmērīts reāls uzlaušanas laiks.
+Rezultāts ir **novērtējums**, nevis izmērīts reāls uzlaušanas laiks. Entropija šeit raksturo tikai garumu un zīmju kopu. Paredzamību pārbauda šablonu un vārdnīcas moduļi.
 
 ### 3.2. HIBP noplūžu pārbaude (k-anonimitāte)
 
@@ -94,20 +105,21 @@ sequenceDiagram
 
 Pati parole un pilnais hash **nekad nepamet datoru**. To nodrošina k-anonimitātes dizains.
 
-### 3.3. Entropijas un šablonu analīze
+### 3.3. Šablonu analīze
 
-Aprēķina Šenona / zīmju kopas entropiju un atsevišķi atklāj paredzamus šablonus:
+Atrod paredzamus šablonus un norāda, kurā paroles daļā tie ir:
 
 - klaviatūras gājieni
 - atkārtojumi un secības
 - datumi
-- vārdnīcas vārdi ar leet aizvietojumiem
 
-Zema entropija vai atrasts šablons **pazemina verdiktu pat garai parolei**.
+Atrasts šablons **pazemina verdiktu pat garai parolei**. Vārdus šis modulis nemeklē, to dara [vārdnīcas modulis](#34-vārdnīcas--kārtulu-uzbrukums).
 
 ### 3.4. Vārdnīcas + kārtulu uzbrukums
 
 Modelē reālu uzbrucēju: vārdnīca + transformāciju kārtulas (leet, galotnes, gadi). Rāda blakus tīram brute-force, lai parādītu, ka bieža parole krīt milisekundēs, bet tīrs brute-force prasītu gadsimtus.
+
+Šī ir vienīgā vārdnīcas pārbaude projektā, un leet aizvietojumus atpazīst tikai tā.
 
 ### 3.5. Paroles uzlabotājs
 
@@ -136,9 +148,9 @@ Izmanto Python moduli `secrets`, nevis `random`:
 flowchart LR
     U([Lietotājs]) -->|ievada paroli| GUI
     GUI --> BRAIN{{BRAIN}}
-    BRAIN -->|pavediens 1| M1[Brute-force]
+    BRAIN -->|pavediens 1| M1[Brute-force + entropija]
     BRAIN -->|pavediens 2| M2[HIBP]
-    BRAIN -->|pavediens 3| M3[Entropija]
+    BRAIN -->|pavediens 3| M3[Šabloni]
     BRAIN -->|pavediens 4| M4[Vārdnīca]
     M1 --> R[Apkopotie rezultāti]
     M2 --> R
@@ -192,9 +204,9 @@ gantt
     dateFormat  X
     axisFormat  %s
     section Pamats
-    BRAIN karkass, moduļa saskarne, brute_force.py pārrakstīšana :a1, 0, 2
+    BRAIN karkass, moduļa saskarne, brute-force un entropija      :a1, 0, 2
     section Pārbaudes
-    Entropija / šabloni un HIBP                                  :a2, 2, 4
+    Šabloni un HIBP                                              :a2, 2, 4
     Vārdnīca + kārtulas, uzlabotājs, ģenerators                  :a3, 4, 6
     section Saskarne un noslēgums
     GUI ar pavedieniem un maskētu ievadi                         :a4, 6, 7
@@ -203,8 +215,8 @@ gantt
 
 | Nedēļa | Atskaites punkts |
 |---|---|
-| 1.–2. | BRAIN karkass, moduļa saskarne, `brute_force.py` pārrakstīšana uz ekstrapolāciju |
-| 3.–4. | Entropijas / šablonu modulis un HIBP k-anonimitātes pārbaude |
+| 1.–2. | BRAIN karkass, moduļa saskarne, `brute_force.py` pārrakstīšana uz ekstrapolāciju, entropija |
+| 3.–4. | Šablonu modulis un HIBP k-anonimitātes pārbaude |
 | 5.–6. | Vārdnīcas + kārtulu uzbrukums, paroles uzlabotājs, paroļfrāžu ģenerators |
 | 7. | GUI ar pavedieniem un maskētu ievadi |
 | 8. | Vienību testi, vērtējuma kalibrēšana, dokumentācija |
