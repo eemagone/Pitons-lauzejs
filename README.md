@@ -17,7 +17,6 @@ Galvenā ideja: **garums vien nenosaka drošību.** Bieža, paredzama parole kr�
 5. [Kāpēc tas nav triviāli](#5-kāpēc-tas-nav-triviāli)
 6. [Testēšanas plāns](#6-testēšanas-plāns)
 7. [Riski un ierobežojumi](#7-riski-un-ierobežojumi)
-8. [Grafiks](#8-grafiks)
 
 ---
 
@@ -117,7 +116,7 @@ Atrasts šablons **pazemina verdiktu pat garai parolei**. Vārdus šis modulis n
 
 ### 3.4. Vārdnīcas + kārtulu uzbrukums
 
-Modelē reālu uzbrucēju: vārdnīca + transformāciju kārtulas (leet, galotnes, gadi). Rāda blakus tīram brute-force, lai parādītu, ka bieža parole krīt milisekundēs, bet tīrs brute-force prasītu gadsimtus.
+Modelē reālu uzbrucēju: vārdnīca + transformāciju kārtulas (leet, galotnes, gadi). Rāda blakus tīram brute-force, lai parādītu, ka bieža parole krīt milisekundēs, bet tīram brute-force vajadzētu daudz ilgāku laiku. Atrod arī biežus vārdus garākas paroles daļās.
 
 Šī ir vienīgā vārdnīcas pārbaude projektā, un leet aizvietojumus atpazīst tikai tā.
 
@@ -170,7 +169,7 @@ Drošību nenosaka tikai garums, bet **garuma un paredzamības kombinācija**.
 | Parole | Veids | Novērtētais uzlaušanas laiks |
 |---|---|---|
 | Īsa nejauša | brute-force | atkarīgs no garuma un zīmju kopas |
-| `password123` | bieža vārdnīcas parole | **~1 ms** (uzbrucēju sarakstu augšgalā) |
+| `password123` | bieža vārdnīcas parole | **< 1 ms** (uzbrucēju sarakstu augšgalā) |
 | Gara nejauša paroļfrāze | brute-force | **miljoniem gadu** |
 
 `password123` izskatās sarežģīta, bet krīt gandrīz acumirklī. Tieši šo kontrastu rīkam jāpadara redzamu.
@@ -189,34 +188,7 @@ Drošību nenosaka tikai garums, bet **garuma un paredzamības kombinācija**.
 
 | Risks | Ietekme / pasākums |
 |---|---|
-| Brute-force laiks ir **novērtējums** no pieņemta ātruma | Reāls uzbrucējs ar GPU ir ātrāks. Rezultātu atzīmē kā novērtējumu. |
+| Brute-force laiks ir **novērtējums** no pieņemta ātruma | Reālais ātrums ir atkarīgs no aparatūras un jaucējfunkcijas. Rezultātu atzīmē kā novērtējumu. |
 | GUI pavedieni | Nepareiza lietošana iesaldē logu vai rada sacīkstes. Rezultātus GUI atjaunina **tikai galvenajā pavedienā**. |
 | Tvēruma izplešanās | Jāpietur pie 7 moduļiem. Papildu idejas atliek uz vēlāk. |
 | Atkarība no HIBP tīkla | Bezsaistē modulis atgriež "nav zināms". |
-
----
-
-## 8. Grafiks
-
-```mermaid
-gantt
-    title Aptuvens grafiks (8 nedēļas)
-    dateFormat  X
-    axisFormat  %s
-    section Pamats
-    BRAIN karkass, moduļa saskarne, brute-force un entropija      :a1, 0, 2
-    section Pārbaudes
-    Šabloni un HIBP                                              :a2, 2, 4
-    Vārdnīca + kārtulas, uzlabotājs, ģenerators                  :a3, 4, 6
-    section Saskarne un noslēgums
-    GUI ar pavedieniem un maskētu ievadi                         :a4, 6, 7
-    Vienību testi, kalibrēšana, dokumentācija                    :a5, 7, 8
-```
-
-| Nedēļa | Atskaites punkts |
-|---|---|
-| 1.–2. | BRAIN karkass, moduļa saskarne, `brute_force.py` pārrakstīšana uz ekstrapolāciju, entropija |
-| 3.–4. | Šablonu modulis un HIBP k-anonimitātes pārbaude |
-| 5.–6. | Vārdnīcas + kārtulu uzbrukums, paroles uzlabotājs, paroļfrāžu ģenerators |
-| 7. | GUI ar pavedieniem un maskētu ievadi |
-| 8. | Vienību testi, vērtējuma kalibrēšana, dokumentācija |
