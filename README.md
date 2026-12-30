@@ -73,7 +73,7 @@ Katru pārbaudi veic tieši viens modulis, un katrs modulis ir savā zarā:
 |---|---|---|
 | Brute-force laiks un entropija | `brute-force` | `brute_force.py` |
 | Datu noplūdes | `hibp-clean` | `haveibeenpawned/haveibeenpawned.py` |
-| Šabloni (secības, atkārtojumi, klaviatūra, datumi) | `sabloni` | `3.3/sabloni.py` |
+| Šabloni (secības, atkārtojumi, klaviatūra, datumi) | `sabloni` | `sabloni/sabloni.py` |
 | Biežas paroles un to pārveidojumi | `vardnica` | `vardnica.py` |
 
 ### 3.1. Brute-force novērtētājs un entropija
