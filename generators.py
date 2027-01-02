@@ -9,7 +9,7 @@ SIMBOLI = "!@#$%^&*()-_=+[]{}?"
 
 
 def ielade_vardus(cels=VARDU_FAILS):
-    """Ielādē vārdus no EFF formāta ('11111\\tvārds') vai faila ar vienu vārdu rindā."""
+    #Ielādē vārdus no EFF formāta ('11111\\tvārds')
     vardi = []
     redzeti = set()
     with open(cels, encoding="utf-8") as fails:
@@ -25,7 +25,7 @@ def ielade_vardus(cels=VARDU_FAILS):
 
 
 def genere_parolfrazi(vardi=None, vardu_skaits=5, atdalitajs="-", cels=VARDU_FAILS):
-    """Ģenerē kriptogrāfiski nejaušu paroļfrāzi, izmantojot secrets."""
+    #Ģenerē kriptogrāfiski nejaušu paroļfrāzi, izmantojot secrets
     if vardu_skaits < 1:
         return {
             "statuss": "nav_zinams",
@@ -74,7 +74,7 @@ def genere_parolfrazi(vardi=None, vardu_skaits=5, atdalitajs="-", cels=VARDU_FAI
 
 
 def genere_paroli(garums=16, ar_simboliem=True):
-    """Ģenerē kriptogrāfiski nejaušu paroli, izmantojot secrets."""
+    #Ģenerē kriptogrāfiski nejaušu paroli, izmantojot secrets.
     if garums < 4:
         return {
             "statuss": "nav_zinams",
@@ -89,7 +89,7 @@ def genere_paroli(garums=16, ar_simboliem=True):
         grupas.append(SIMBOLI)
 
     kopa = "".join(grupas)
-    # Garantē vismaz vienu zīmi no katras grupas
+    #Garantē vismaz vienu zīmi no katras grupas
     zimes = [secrets.choice(g) for g in grupas]
     zimes += [secrets.choice(kopa) for _ in range(garums - len(zimes))]
     secrets.SystemRandom().shuffle(zimes)
